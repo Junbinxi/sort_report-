@@ -1,0 +1,1427 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>氣泡排序法 - 交互式學習</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #e0e0e0;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: #0f3460;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+            overflow: hidden;
+            border: 1px solid #16213e;
+        }
+
+        header {
+            background: linear-gradient(135deg, #16213e 0%, #0f3460 100%);
+            color: #00d4ff;
+            padding: 30px 20px;
+            text-align: center;
+            border-bottom: 2px solid #00d4ff;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 0 0 10px rgba(0, 212, 255, 0.5);
+        }
+
+        header p {
+            font-size: 1.1em;
+            opacity: 0.85;
+            color: #a8dadc;
+        }
+
+        .header-controls {
+            position: absolute;
+            top: 30px;
+            left: 30px;
+        }
+
+        .back-btn {
+            background: linear-gradient(135deg, #00d4ff 0%, #0099cc 100%);
+            color: #0f3460;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.95em;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .back-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 212, 255, 0.5);
+            background: linear-gradient(135deg, #00e6ff 0%, #00aadd 100%);
+        }
+
+        .container {
+            position: relative;
+        }
+
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            padding: 30px;
+        }
+
+        .section {
+            background: #1a3a52;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #00d4ff;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .section h2 {
+            color: #00d4ff;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+            text-shadow: 0 0 5px rgba(0, 212, 255, 0.3);
+        }
+
+        .section h3 {
+            color: #a8dadc;
+            margin-top: 15px;
+            margin-bottom: 8px;
+            font-size: 1em;
+        }
+
+        .section p {
+            line-height: 1.7;
+            color: #b8c5d6;
+            margin-bottom: 12px;
+            font-size: 0.95em;
+        }
+
+        .section ul, .section ol {
+            margin-left: 20px;
+            color: #b8c5d6;
+            line-height: 1.7;
+            font-size: 0.95em;
+        }
+
+        .section li {
+            margin-bottom: 8px;
+        }
+
+        .demo-section {
+            grid-column: 1 / -1;
+        }
+
+        .controls {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 10px 18px;
+            font-size: 0.95em;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #00d4ff 0%, #0099cc 100%);
+            color: #0f3460;
+            box-shadow: 0 4px 10px rgba(0, 212, 255, 0.3);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: linear-gradient(135deg, #00e6ff 0%, #00aadd 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 212, 255, 0.5);
+        }
+
+        .btn-primary:disabled {
+            background: #555;
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #ff006e 0%, #cc0052 100%);
+            color: white;
+            box-shadow: 0 4px 10px rgba(255, 0, 110, 0.3);
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: linear-gradient(135deg, #ff1a7f 0%, #dd005f 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 0, 110, 0.5);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #00d26f 0%, #009d52 100%);
+            color: white;
+            box-shadow: 0 4px 10px rgba(0, 210, 111, 0.3);
+        }
+
+        .btn-success:hover:not(:disabled) {
+            background: linear-gradient(135deg, #00e680 0%, #00af60 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 210, 111, 0.5);
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 0.85em;
+        }
+
+        .visualization {
+            background: #0a1f35;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+            border: 1px solid #16213e;
+        }
+
+        .bars-container {
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 3px;
+            height: 280px;
+            margin-bottom: 15px;
+            background: #0f3460;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #16213e;
+        }
+
+        .bar {
+            flex: 1;
+            background: linear-gradient(to top, #00d4ff, #0099cc);
+            border-radius: 3px 3px 0 0;
+            transition: all 0.2s ease;
+            position: relative;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            color: #0f3460;
+            font-size: 0.7em;
+            font-weight: bold;
+            box-shadow: 0 0 5px rgba(0, 212, 255, 0.3);
+            min-width: 2px;
+        }
+
+        .bar.comparing {
+            background: linear-gradient(to top, #ff006e, #ff4d8f);
+            transform: scale(1.05);
+            box-shadow: 0 0 15px rgba(255, 0, 110, 0.8);
+        }
+
+        .bar.sorted {
+            background: linear-gradient(to top, #00d26f, #009d52);
+            box-shadow: 0 0 8px rgba(0, 210, 111, 0.6);
+        }
+
+        .bar.swapping {
+            background: linear-gradient(to top, #ffd60a, #ffb703);
+            animation: swap 0.4s ease;
+            box-shadow: 0 0 10px rgba(255, 214, 10, 0.6);
+        }
+
+        @keyframes swap {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-20px) scale(1.1); }
+        }
+
+        .info-panel {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 12px;
+            background: #1a3a52;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            border: 1px solid #16213e;
+        }
+
+        .info-item {
+            padding: 12px;
+            background: #0a1f35;
+            border-radius: 5px;
+            border-left: 3px solid #00d4ff;
+        }
+
+        .info-label {
+            font-weight: bold;
+            color: #00d4ff;
+            font-size: 0.85em;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            margin-bottom: 5px;
+        }
+
+        .info-value {
+            color: #a8dadc;
+            font-size: 1.2em;
+        }
+
+        .speed-presets {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 12px;
+        }
+
+        .input-group {
+            display: grid;
+            grid-template-columns: 1fr auto auto;
+            gap: 8px;
+            margin-bottom: 12px;
+            align-items: center;
+        }
+
+        .input-group label {
+            color: #a8dadc;
+            font-weight: bold;
+            font-size: 0.95em;
+        }
+
+        .input-group input {
+            padding: 8px 10px;
+            font-size: 0.95em;
+            border: 2px solid #00d4ff;
+            border-radius: 5px;
+            background: #0a1f35;
+            color: #a8dadc;
+            transition: all 0.3s ease;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #00e6ff;
+            box-shadow: 0 0 10px rgba(0, 212, 255, 0.5);
+            background: #163d52;
+        }
+
+        .input-group input::placeholder {
+            color: #555;
+        }
+
+        .custom-input-section {
+            background: #0a1f35;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #16213e;
+            margin-bottom: 12px;
+        }
+
+        .custom-input-section h4 {
+            color: #00d4ff;
+            margin-bottom: 8px;
+            font-size: 0.95em;
+        }
+
+        .custom-input-section p {
+            color: #999;
+            font-size: 0.85em;
+            margin-bottom: 8px;
+        }
+
+        .custom-input-section input {
+            padding: 8px 10px;
+            font-size: 0.95em;
+            border: 2px solid #00d4ff;
+            border-radius: 5px;
+            background: #0a1f35;
+            color: #a8dadc;
+            transition: all 0.3s ease;
+            width: 100%;
+            margin-bottom: 8px;
+        }
+
+        .custom-input-section input:focus {
+            outline: none;
+            border-color: #00e6ff;
+            box-shadow: 0 0 10px rgba(0, 212, 255, 0.5);
+            background: #163d52;
+        }
+
+        .custom-input-section input::placeholder {
+            color: #555;
+        }
+
+        .complexity-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            font-size: 0.9em;
+        }
+
+        .complexity-table th,
+        .complexity-table td {
+            padding: 8px;
+            text-align: left;
+            border-bottom: 1px solid #16213e;
+            color: #b8c5d6;
+        }
+
+        .complexity-table th {
+            background: #0a4d7a;
+            color: #00d4ff;
+            font-weight: bold;
+        }
+
+        .complexity-table tr:hover {
+            background: #163d52;
+        }
+
+        .code-block {
+            background: #0a0e27;
+            color: #a8dadc;
+            padding: 12px;
+            border-radius: 5px;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85em;
+            margin-top: 8px;
+            line-height: 1.4;
+            border: 1px solid #16213e;
+        }
+
+        .keyword { color: #ff006e; }
+        .function { color: #00d4ff; }
+        .string { color: #ffd60a; }
+        .number { color: #a8dadc; }
+        .comment { color: #666; }
+
+        .step-description {
+            background: #0a1f35;
+            padding: 12px;
+            border-radius: 5px;
+            border-left: 3px solid #00d4ff;
+            margin-top: 8px;
+            border: 1px solid #16213e;
+            color: #b8c5d6;
+            font-size: 0.95em;
+        }
+
+        .step-number {
+            font-weight: bold;
+            color: #00d4ff;
+        }
+
+        .progress-bar-container {
+            background: #0f3460;
+            border: 1px solid #16213e;
+            border-radius: 5px;
+            height: 25px;
+            margin-top: 8px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            background: linear-gradient(90deg, #00d4ff, #00d26f);
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8em;
+            font-weight: bold;
+            color: #0f3460;
+        }
+
+        .algorithm-compare {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .compare-box {
+            padding: 12px;
+            background: #0a1f35;
+            border-radius: 5px;
+            border-left: 3px solid #00d4ff;
+            border: 1px solid #16213e;
+            font-size: 0.9em;
+        }
+
+        .compare-box h4 {
+            color: #00d4ff;
+            margin-bottom: 8px;
+            font-size: 0.95em;
+        }
+
+        .compare-box ul {
+            margin-left: 15px;
+            color: #b8c5d6;
+        }
+
+        .compare-box li {
+            margin-bottom: 5px;
+        }
+
+        .mode-tabs {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 12px;
+            border-bottom: 2px solid #16213e;
+            padding-bottom: 8px;
+        }
+
+        .tab-btn {
+            padding: 8px 15px;
+            background: transparent;
+            border: none;
+            color: #a8dadc;
+            cursor: pointer;
+            font-weight: bold;
+            border-bottom: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn.active {
+            color: #00d4ff;
+            border-bottom-color: #00d4ff;
+        }
+
+        .tab-btn:hover {
+            color: #00d4ff;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 10px;
+            font-size: 0.9em;
+        }
+
+        .stat-item {
+            background: #0a1f35;
+            padding: 10px;
+            border-radius: 5px;
+            border-left: 2px solid #00d4ff;
+        }
+
+        .stat-label {
+            color: #999;
+            font-size: 0.85em;
+        }
+
+        .stat-value {
+            color: #a8dadc;
+            font-size: 1.1em;
+            font-weight: bold;
+            margin-top: 3px;
+        }
+
+        @media (max-width: 1024px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+
+            .info-panel {
+                grid-template-columns: 1fr;
+            }
+
+            header h1 {
+                font-size: 1.8em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-controls">
+                <a href="index_new.html" class="back-btn">← 返回首頁</a>
+            </div>
+            <h1>🫧 氣泡排序法 (Bubble Sort)</h1>
+            <p>交互式學習平台 - 可視化演示 • 詳細分析 • 高級功能</p>
+        </header>
+
+        <div class="content">
+            <!-- 左側：原理解釋 -->
+            <div class="section">
+                <h2>📖 什麼是氣泡排序法？</h2>
+
+                <h3>操作原理</h3>
+                <p>氣泡排序法是一種簡單的排序演算法，通過反復比較相鄰的元素，如果順序不對就交換它們，直到整個陣列有序為止。名稱來源於較小的元素會「浮」到最前面，就像氣泡上浮一樣。它是最基礎的排序演算法之一，適合初學者學習。</p>
+
+                <h3>演算法特點</h3>
+                <ul>
+                    <li>✅ <strong>穩定排序：</strong>相等元素的相對位置不變</li>
+                    <li>✅ <strong>原地排序：</strong>只需常數級額外空間</li>
+                    <li>✅ <strong>易於實現：</strong>邏輯簡單直觀</li>
+                    <li>✅ <strong>自適應性：</strong>已排序陣列性能較好</li>
+                    <li>❌ <strong>效率較低：</strong>時間複雜度為 O(n²)</li>
+                </ul>
+
+                <h3>核心思想</h3>
+                <p>每一次遍歷都會將最大（或最小）的元素「浮」到現有未排序序列的最後，就像氣泡從液體中浮上來一樣。經過 n-1 輪遍歷後，陣列完全有序。</p>
+
+                <h3>演算法步驟詳解</h3>
+                <ol>
+                    <li><strong>第1步 - 初始化：</strong>設定外層迴圈計數器 i = 0，開始第一輪遍歷</li>
+                    <li><strong>第2步 - 比較：</strong>設定內層迴圈計數器 j = 0，比較第 j 和第 j+1 個元素</li>
+                    <li><strong>第3步 - 交換判斷：</strong>若 arr[j] > arr[j+1]，則交換這兩個元素</li>
+                    <li><strong>第4步 - 移動指針：</strong>j++，繼續比較下一對相鄰元素</li>
+                    <li><strong>第5步 - 一輪完成：</strong>當 j 到達陣列末尾時，最大的未排序元素已到達正確位置</li>
+                    <li><strong>第6步 - 重複：</strong>i++，開始下一輪遍歷，但範圍縮小（已排序元素不再比較）</li>
+                    <li><strong>第7步 - 終止：</strong>當 i 達到 n-1 時，排序完成</li>
+                </ol>
+
+                <div class="step-description">
+                    <span class="step-number">💡 關鍵點：</span> 每完成一輪比較，最大未排序元素會被「浮」到最後。第二輪可以比較的元素比第一輪減少1個，以此類推，需要 n-1 輪才能完全排序，共需 n(n-1)/2 次比較。
+                </div>
+
+                <h3>工作示例</h3>
+                <p style="margin: 8px 0; font-size: 0.95em; color: #a8dadc;"><strong>初始陣列：</strong> [5, 2, 8, 1, 9]</p>
+                <p style="margin: 8px 0; font-size: 0.95em; color: #a8dadc;"><strong>第1輪後：</strong> [2, 5, 1, 8, 9] ← 9被浮到最後</p>
+                <p style="margin: 8px 0; font-size: 0.95em; color: #a8dadc;"><strong>第2輪後：</strong> [2, 1, 5, 8, 9] ← 8已在正確位置</p>
+                <p style="margin: 8px 0; font-size: 0.95em; color: #a8dadc;"><strong>第3輪後：</strong> [1, 2, 5, 8, 9] ← 5已在正確位置</p>
+                <p style="margin: 8px 0; font-size: 0.95em; color: #a8dadc;"><strong>第4輪後：</strong> [1, 2, 5, 8, 9] ← 排序完成</p>
+
+                <h3>程式碼實現</h3>
+                <div class="code-block" style="line-height: 2; font-size: 0.9em;">
+                    <div><span class="number">1</span> &nbsp;&nbsp;<span class="keyword">function</span> <span class="function">bubbleSort</span>(arr) {</div>
+                    <div><span class="number">2</span> &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> n = arr.length;</div>
+                    <div><span class="number">3</span> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</div>
+                    <div><span class="number">4</span> &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">for</span> (<span class="keyword">let</span> i = <span class="number">0</span>; i &lt; n - <span class="number">1</span>; i++) {</div>
+                    <div><span class="number">5</span> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">for</span> (<span class="keyword">let</span> j = <span class="number">0</span>; j &lt; n - i - <span class="number">1</span>; j++) {</div>
+                    <div><span class="number">6</span> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">if</span> (arr[j] &gt; arr[j + <span class="number">1</span>]) {</div>
+                    <div><span class="number">7</span> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// 交換相鄰元素</span></div>
+                    <div><span class="number">8</span> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[arr[j], arr[j + <span class="number">1</span>]] = [arr[j + <span class="number">1</span>], arr[j]];</div>
+                    <div><span class="number">9</span> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</div>
+                    <div><span class="number">10</span> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</div>
+                    <div><span class="number">11</span> &nbsp;&nbsp;&nbsp;&nbsp;}</div>
+                    <div><span class="number">12</span> &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> arr;</div>
+                    <div><span class="number">13</span> &nbsp;&nbsp;}</div>
+                </div>
+            </div>
+
+            <!-- 右側：複雜度分析 -->
+            <div class="section">
+                <h2>⏱️ 複雜度詳細分析</h2>
+
+                <h3>時間複雜度</h3>
+                <table class="complexity-table">
+                    <tr>
+                        <th>場景</th>
+                        <th>複雜度</th>
+                        <th>詳細說明</th>
+                    </tr>
+                    <tr>
+                        <td>最好情況</td>
+                        <td><strong>O(n)</strong></td>
+                        <td>陣列已排序，只需一次掃描驗證</td>
+                    </tr>
+                    <tr>
+                        <td>平均情況</td>
+                        <td><strong>O(n²)</strong></td>
+                        <td>隨機排序的陣列，需約 n²/2 次比較</td>
+                    </tr>
+                    <tr>
+                        <td>最差情況</td>
+                        <td><strong>O(n²)</strong></td>
+                        <td>陣列完全反序，需要全部 n²/2 次比較和交換</td>
+                    </tr>
+                    <tr>
+                        <td>空間複雜度</td>
+                        <td><strong>O(1)</strong></td>
+                        <td>只需要常數級輔助變數，原地排序</td>
+                    </tr>
+                </table>
+
+                <h3>複雜度推導</h3>
+                <p style="margin-top: 12px; margin-bottom: 8px;"><strong>總比較次數：</strong></p>
+                <p style="margin: 8px 0; font-family: monospace; background: #0a1f35; padding: 10px; border-radius: 5px; border-left: 2px solid #00d4ff;">
+                    第1輪：n-1 次比較<br/>
+                    第2輪：n-2 次比較<br/>
+                    ...<br/>
+                    第n-1輪：1 次比較<br/>
+                    <strong>總計 = (n-1) + (n-2) + ... + 1 = n(n-1)/2</strong>
+                </p>
+
+                <h3>性能評估</h3>
+                <p style="margin-top: 12px; background: #0a1f35; padding: 12px; border-radius: 5px; border-left: 3px solid #ffd60a; font-size: 0.95em;">
+                    <strong style="color: #ffd60a;">✓ 優點：</strong><br/>
+                    • 實現簡單，適合教學<br/>
+                    • 穩定排序，保留相等元素的相對順序<br/>
+                    • 原地排序，不需額外空間<br/>
+                    <br/>
+                    <strong style="color: #ff6b6b;">✗ 缺點：</strong><br/>
+                    • 時間複雜度高，O(n²)，不適合大資料集<br/>
+                    • 比快速排序等演算法慢得多<br/>
+                    • 比較和交換操作頻繁
+                </p>
+
+                <h3>適用場景</h3>
+                <ul>
+                    <li><strong>教學與學習：</strong>理解排序演算法基本概念</li>
+                    <li><strong>小規模資料：</strong>數據量少於50個元素</li>
+                    <li><strong>基本有序：</strong>資料已接近排序狀態</li>
+                    <li><strong>穩定性要求：</strong>需要保持相等元素相對位置</li>
+                </ul>
+
+                <h3>💡 氣泡排序小知識</h3>
+                <div style="background: #0a1f35; padding: 12px; border-radius: 8px; border-left: 3px solid #00d4ff; border: 1px solid #16213e; font-size: 0.9em; line-height: 1.7;">
+                    <p><strong style="color: #00d4ff;">📌 名稱由來</strong></p>
+                    <p style="margin-top: 5px; color: #b8c5d6;">演算法因「氣泡」而得名——最小（或最大）的元素在每一輪都會像氣泡一樣逐漸「浮」向陣列的頂部或底部，就像氣泡上升的過程。</p>
+
+                    <p style="margin-top: 12px;"><strong style="color: #00d4ff;">🔄 最佳化技巧</strong></p>
+                    <p style="margin-top: 5px; color: #b8c5d6;">✓ 新增<strong>交換標記</strong>：如果某一輪沒有進行交換，表示陣列已排序，可提前終止<br/>
+                    ✓ 記錄<strong>最後交換位置</strong>：減少下一輪不必要的比較<br/>
+                    ✓ <strong>雙向冒泡</strong>：同時從兩端進行排序（雞尾酒排序）</p>
+
+                    <p style="margin-top: 12px;"><strong style="color: #00d4ff;">⚖️ 與其他排序的對比</strong></p>
+                    <p style="margin-top: 5px; color: #b8c5d6;"><strong>快速排序</strong>：平均 O(n log n) vs 氣泡排序 O(n²)<br/>
+                    <strong>合併排序</strong>：穩定但需額外空間 vs 氣泡排序原地排序<br/>
+                    <strong>插入排序</strong>：類似複雜度但在小數據上更快</p>
+
+                    <p style="margin-top: 12px;"><strong style="color: #00d4ff;">🎓 為何要學習？</strong></p>
+                    <p style="margin-top: 5px; color: #b8c5d6;">• 理解演算法的<strong>基本思想</strong>和時間複雜度<br/>
+                    • 認識<strong>穩定排序</strong>的重要性<br/>
+                    • 學習如何<strong>分析演算法效能</strong><br/>
+                    • 了解簡單算法與高效算法的<strong>性能差異</strong></p>
+                </div>
+            </div>
+
+            <!-- 下方：交互式演示 -->
+            <div class="demo-section section">
+                <h2>🎮 交互式演示中心</h2>
+
+                <!-- 模式選項卡 -->
+                <div class="mode-tabs">
+                    <button class="tab-btn active" onclick="switchTab('demo')">🎯 演示模式</button>
+                    <button class="tab-btn" onclick="switchTab('manual')">👆 手動模式</button>
+                    <button class="tab-btn" onclick="switchTab('compare')">🔍 對比分析</button>
+                </div>
+
+                <!-- 演示模式 -->
+                <div id="demo" class="tab-content active">
+                    <div class="controls">
+                        <button class="btn-primary" onclick="generateRandomArray()">🔄 隨機陣列</button>
+                        <button class="btn-success" onclick="startSort()" id="startBtn">▶️ 開始</button>
+                        <button class="btn-secondary" onclick="togglePause()" id="pauseBtn" disabled>⏸️ 暫停</button>
+                        <button class="btn-secondary" onclick="resetDemo()">⏹️ 重置</button>
+                    </div>
+
+                    <div class="speed-presets">
+                        <span style="color: #a8dadc; align-self: center; margin-right: 5px; font-size: 0.9em;">速度預設：</span>
+                        <button class="btn-small btn-primary" onclick="setSpeed(10)">超慢</button>
+                        <button class="btn-small btn-primary" onclick="setSpeed(30)">慢</button>
+                        <button class="btn-small btn-primary active" onclick="setSpeed(50)">中等</button>
+                        <button class="btn-small btn-primary" onclick="setSpeed(70)">快</button>
+                        <button class="btn-small btn-primary" onclick="setSpeed(90)">超快</button>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="arraySize">陣列大小：</label>
+                        <input type="number" id="arraySize" value="20" min="5" max="50">
+                        <button class="btn-primary btn-small" onclick="generateRandomArray()">更新</button>
+                    </div>
+
+                    <div class="visualization">
+                        <div class="bars-container" id="barsContainer"></div>
+                        <div class="info-panel">
+                            <div class="info-item">
+                                <div class="info-label">狀態</div>
+                                <div class="info-value" id="status" style="font-size: 1em;">就緒</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-label">比較次數</div>
+                                <div class="info-value" id="comparisons">0</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-label">交換次數</div>
+                                <div class="info-value" id="swaps">0</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 10px;">
+                        <div style="color: #a8dadc; font-size: 0.9em; margin-bottom: 5px;">進度：</div>
+                        <div class="progress-bar-container">
+                            <div class="progress-bar-fill" id="progressBar">0%</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 手動模式 -->
+                <div id="manual" class="tab-content">
+                    <div class="custom-input-section">
+                        <h4>📝 自訂數字輸入</h4>
+                        <p>輸入以空格或逗號分隔的數字（例如：5 3 8 1 9）</p>
+                        <input type="text" id="customInput" placeholder="輸入數字...">
+                        <div style="display: flex; gap: 8px;">
+                            <button class="btn-primary" onclick="loadCustomArray()" style="flex: 1;">✅ 載入陣列</button>
+                            <button class="btn-secondary btn-small" onclick="document.getElementById('customInput').value = ''">清空</button>
+                        </div>
+                    </div>
+
+                    <div class="controls">
+                        <button class="btn-success" onclick="manualStartSort()" id="manualStartBtn" disabled>▶️ 開始排序</button>
+                        <button class="btn-success" onclick="manualNextStep()" id="nextStepBtn" disabled>⏭️ 下一步</button>
+                        <button class="btn-primary" onclick="manualPrevStep()" id="prevStepBtn" disabled>⏮️ 上一步</button>
+                        <button class="btn-secondary" onclick="manualResetSort()">🔄 重置</button>
+                    </div>
+
+                    <div class="visualization">
+                        <div class="bars-container" id="barsContainer2"></div>
+                        <div class="info-panel">
+                            <div class="info-item">
+                                <div class="info-label">當前操作</div>
+                                <div class="info-value" id="stepInfo" style="font-size: 0.95em;">等待載入數字</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-label">步驟編號</div>
+                                <div class="info-value" id="stepNumber">0 / 0</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-label">比較/交換</div>
+                                <div class="info-value" id="manualComparisons">0 / 0</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 10px; background: #0a1f35; padding: 12px; border-radius: 8px; border: 1px solid #16213e; color: #b8c5d6; font-size: 0.9em;">
+                        <strong style="color: #00d4ff;">📋 原始陣列：</strong>
+                        <div id="originalArray2" style="margin-top: 8px; font-family: monospace; color: #a8dadc;">-</div>
+                    </div>
+                </div>
+
+                <!-- 對比分析 -->
+                <div id="compare" class="tab-content">
+                    <div style="color: #b8c5d6; font-size: 0.9em; margin-bottom: 10px;">
+                        <p>點擊按鈕生成隨機陣列，系統會自動執行排序並呈現詳細分析：</p>
+                    </div>
+                    
+                    <div class="controls">
+                        <button class="btn-primary" onclick="analyzeAndCompare(20)">分析 (20個元素)</button>
+                        <button class="btn-primary" onclick="analyzeAndCompare(50)">分析 (50個元素)</button>
+                        <button class="btn-primary" onclick="analyzeAndCompare(100)">分析 (100個元素)</button>
+                    </div>
+
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="stat-label">平均比較次數</div>
+                            <div class="stat-value" id="avgComparisons">-</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">平均交換次數</div>
+                            <div class="stat-value" id="avgSwaps">-</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">理論比較數</div>
+                            <div class="stat-value" id="theoreticalComparisons">-</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">效率比例</div>
+                            <div class="stat-value" id="efficiency">-</div>
+                        </div>
+                    </div>
+
+                    <div style="background: #0a1f35; padding: 12px; border-radius: 8px; margin-top: 12px; border: 1px solid #16213e; color: #b8c5d6; font-size: 0.9em;">
+                        <strong style="color: #00d4ff;">📊 詳細報告：</strong>
+                        <div id="analysisReport" style="margin-top: 8px; line-height: 1.6;">
+                            等待分析...
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ========== 全局變數 ==========
+        let array = [];
+        let originalArray = [];
+        let manualArray = [];
+        let manualHistory = [];
+        let currentStep = 0;
+        let isSorting = false;
+        let isPaused = false;
+        let comparisons = 0;
+        let swaps = 0;
+        let sortedCount = 0;
+        let speed = 50;
+
+        // 手動模式變數
+        let manualComparisonsCount = 0;
+        let manualSwapsCount = 0;
+        let manualSortingI = 0;
+        let manualSortingJ = 0;
+
+        // ========== 標籤頁切換 ==========
+        function switchTab(tabName) {
+            // 隱藏所有頁面
+            const contents = document.querySelectorAll('.tab-content');
+            contents.forEach(content => content.classList.remove('active'));
+
+            // 取消所有按鈕的 active 類
+            const buttons = document.querySelectorAll('.tab-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+
+            // 顯示選定的頁面
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // ========== 速度預設 ==========
+        function setSpeed(value) {
+            speed = value;
+            // 更新視覺反饋
+            document.querySelectorAll('.speed-presets .btn-small').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+        }
+
+        // ========== 生成隨機陣列 ==========
+        function generateRandomArray() {
+            const size = parseInt(document.getElementById('arraySize').value) || 20;
+            array = [];
+            for (let i = 0; i < size; i++) {
+                array.push(Math.floor(Math.random() * 100) + 1);
+            }
+            originalArray = [...array];
+            resetDemo();
+        }
+
+        // ========== 載入自訂陣列 ==========
+        function loadCustomArray() {
+            const input = document.getElementById('customInput').value.trim();
+            if (!input) {
+                alert('請輸入數字！');
+                return;
+            }
+
+            const numbers = input.split(/[\s,]+/).filter(x => x.trim() !== '');
+            
+            try {
+                const parsedArray = numbers.map(num => {
+                    const n = parseInt(num);
+                    if (isNaN(n)) throw new Error(`"${num}" 不是有效的數字`);
+                    return n;
+                });
+
+                if (parsedArray.length === 0) {
+                    alert('請輸入至少一個數字！');
+                    return;
+                }
+
+                if (parsedArray.length > 50) {
+                    alert('最多50個數字！');
+                    manualArray = parsedArray.slice(0, 50);
+                } else {
+                    manualArray = parsedArray;
+                }
+
+                console.log('陣列已載入:', manualArray);
+
+                // 初始化手動排序
+                manualResetSort();
+                document.getElementById('originalArray2').textContent = '[' + manualArray.join(', ') + ']';
+                document.getElementById('manualStartBtn').disabled = false;
+                document.getElementById('stepInfo').textContent = '已載入陣列，點擊「開始排序」開始';
+                
+                renderBarsManual();
+            } catch (error) {
+                alert('輸入錯誤：' + error.message);
+                console.error(error);
+            }
+        }
+
+        // ========== 手動開始排序 - 自動執行 ==========
+        async function manualStartSort() {
+            if (!manualArray || manualArray.length === 0) {
+                alert('請先載入陣列！');
+                return;
+            }
+
+            // 重新初始化
+            manualHistory = [];
+            currentStep = 0;
+            manualComparisonsCount = 0;
+            manualSwapsCount = 0;
+            manualSortingI = 0;
+            manualSortingJ = 0;
+
+            // 記錄初始狀態
+            manualHistory.push({
+                array: [...manualArray],
+                description: '排序開始 - 準備進行第 1 輪比較',
+                i: 0,
+                j: 0,
+                action: 'init',
+                compareIdx: []
+            });
+
+            // 更新 UI
+            document.getElementById('manualStartBtn').disabled = true;
+            document.getElementById('nextStepBtn').disabled = true;
+            document.getElementById('prevStepBtn').disabled = true;
+            document.getElementById('stepInfo').textContent = '正在執行排序...';
+            
+            renderBarsManual();
+            updateManualInfo();
+
+            // 執行自動排序
+            const n = manualArray.length;
+            const delayMs = 101 - speed;
+
+            for (let i = 0; i < n - 1; i++) {
+                for (let j = 0; j < n - i - 1; j++) {
+                    const idx1 = j;
+                    const idx2 = j + 1;
+                    const val1 = manualArray[idx1];
+                    const val2 = manualArray[idx2];
+
+                    manualComparisonsCount++;
+
+                    if (val1 > val2) {
+                        // 需要交換
+                        [manualArray[idx1], manualArray[idx2]] = [manualArray[idx2], manualArray[idx1]];
+                        manualSwapsCount++;
+                        manualHistory.push({
+                            array: [...manualArray],
+                            description: `第 ${i + 1} 輪：比較位置 ${idx1} 和 ${idx2}（${val1} > ${val2}）→ 交換`,
+                            i: i,
+                            j: j,
+                            action: 'swap',
+                            compareIdx: [idx1, idx2]
+                        });
+                    } else {
+                        // 不需要交換
+                        manualHistory.push({
+                            array: [...manualArray],
+                            description: `第 ${i + 1} 輪：比較位置 ${idx1} 和 ${idx2}（${val1} ≤ ${val2}）→ 無需交換`,
+                            i: i,
+                            j: j,
+                            action: 'compare',
+                            compareIdx: [idx1, idx2]
+                        });
+                    }
+
+                    currentStep = manualHistory.length - 1;
+                    renderBarsManual();
+                    updateManualInfo();
+                    await sleep(delayMs);
+                }
+            }
+
+            // 排序完成
+            manualHistory.push({
+                array: [...manualArray],
+                description: '✅ 排序完成！所有元素已排序。',
+                i: n - 1,
+                j: 0,
+                action: 'complete',
+                compareIdx: []
+            });
+            currentStep = manualHistory.length - 1;
+
+            document.getElementById('stepInfo').textContent = '✅ 排序完成！';
+            document.getElementById('nextStepBtn').disabled = true;
+            document.getElementById('prevStepBtn').disabled = false;
+            document.getElementById('manualStartBtn').disabled = false;
+            document.getElementById('manualStartBtn').textContent = '🔄 重新排序';
+
+            renderBarsManual();
+            updateManualInfo();
+        }
+
+        // ========== 手動下一步 ==========
+        function manualNextStep() {
+            if (!manualArray || manualArray.length === 0) {
+                alert('請先載入並開始排序！');
+                return;
+            }
+
+            const n = manualArray.length;
+
+            // 檢查是否排序完成
+            if (manualSortingI >= n - 1) {
+                document.getElementById('stepInfo').textContent = '✅ 排序已完成！所有元素都已排序。';
+                document.getElementById('nextStepBtn').disabled = true;
+                return;
+            }
+
+            // 執行一步排序
+            if (manualSortingJ >= n - manualSortingI - 1) {
+                // 進入下一輪
+                manualSortingI++;
+                manualSortingJ = 0;
+
+                if (manualSortingI >= n - 1) {
+                    // 排序完成
+                    manualHistory.push({
+                        array: [...manualArray],
+                        description: '✅ 排序完成！',
+                        i: manualSortingI,
+                        j: manualSortingJ,
+                        action: 'complete',
+                        compareIdx: []
+                    });
+                    currentStep = manualHistory.length - 1;
+                    document.getElementById('stepInfo').textContent = '✅ 排序完成！所有元素已排序。';
+                    document.getElementById('nextStepBtn').disabled = true;
+                } else {
+                    // 開始新一輪
+                    manualHistory.push({
+                        array: [...manualArray],
+                        description: `準備進行第 ${manualSortingI + 1} 輪比較（還需比較 ${n - manualSortingI} 個元素）`,
+                        i: manualSortingI,
+                        j: 0,
+                        action: 'round_start',
+                        compareIdx: []
+                    });
+                    currentStep = manualHistory.length - 1;
+                }
+            } else {
+                // 執行比較和交換
+                const idx1 = manualSortingJ;
+                const idx2 = manualSortingJ + 1;
+                const val1 = manualArray[idx1];
+                const val2 = manualArray[idx2];
+
+                manualComparisonsCount++;
+
+                if (val1 > val2) {
+                    // 需要交換
+                    [manualArray[idx1], manualArray[idx2]] = [manualArray[idx2], manualArray[idx1]];
+                    manualSwapsCount++;
+                    manualHistory.push({
+                        array: [...manualArray],
+                        description: `第 ${manualSortingI + 1} 輪：比較位置 ${idx1} 和 ${idx2}（${val1} > ${val2}）→ 交換`,
+                        i: manualSortingI,
+                        j: manualSortingJ,
+                        action: 'swap',
+                        compareIdx: [idx1, idx2]
+                    });
+                } else {
+                    // 不需要交換
+                    manualHistory.push({
+                        array: [...manualArray],
+                        description: `第 ${manualSortingI + 1} 輪：比較位置 ${idx1} 和 ${idx2}（${val1} ≤ ${val2}）→ 無需交換`,
+                        i: manualSortingI,
+                        j: manualSortingJ,
+                        action: 'compare',
+                        compareIdx: [idx1, idx2]
+                    });
+                }
+
+                manualSortingJ++;
+                currentStep = manualHistory.length - 1;
+            }
+
+            document.getElementById('prevStepBtn').disabled = false;
+            renderBarsManual();
+            updateManualInfo();
+        }
+
+        // ========== 手動上一步 ==========
+        function manualPrevStep() {
+            if (currentStep > 0) {
+                currentStep--;
+                const step = manualHistory[currentStep];
+                manualArray = [...step.array];
+                
+                // 重新計算狀態
+                manualSortingI = step.i;
+                manualSortingJ = step.j;
+
+                if (currentStep === 0) {
+                    document.getElementById('prevStepBtn').disabled = true;
+                }
+                document.getElementById('nextStepBtn').disabled = false;
+                document.getElementById('stepInfo').textContent = step.description;
+
+                renderBarsManual();
+                updateManualInfo();
+            }
+        }
+
+        // ========== 手動重置排序 ==========
+        function manualResetSort() {
+            manualHistory = [];
+            currentStep = 0;
+            manualComparisonsCount = 0;
+            manualSwapsCount = 0;
+            manualSortingI = 0;
+            manualSortingJ = 0;
+            document.getElementById('manualStartBtn').disabled = false;
+            document.getElementById('nextStepBtn').disabled = true;
+            document.getElementById('prevStepBtn').disabled = true;
+            document.getElementById('stepInfo').textContent = '等待開始排序';
+            document.getElementById('stepNumber').textContent = '0 / 0';
+            document.getElementById('manualComparisons').textContent = '0 / 0';
+            renderBarsManual();
+        }
+
+        // ========== 更新手動模式信息 ==========
+        function updateManualInfo() {
+            const totalSteps = manualHistory.length;
+            document.getElementById('stepNumber').textContent = (currentStep + 1) + ' / ' + totalSteps;
+            document.getElementById('stepInfo').textContent = manualHistory[currentStep]?.description || '等待開始';
+            document.getElementById('manualComparisons').textContent = manualComparisonsCount + ' / ' + manualSwapsCount;
+            
+            // 更新陣列顯示
+            if (manualArray.length > 0) {
+                document.getElementById('originalArray2').textContent = '[' + manualArray.join(', ') + ']';
+            }
+        }
+
+        // ========== 渲染柱子（手動模式） ==========
+        function renderBarsManual() {
+            const container = document.getElementById('barsContainer2');
+            if (!manualArray || manualArray.length === 0) {
+                container.innerHTML = '<div style="color: #999; text-align: center; line-height: 280px; font-size: 1.1em;">📋 請先在上方載入陣列</div>';
+                return;
+            }
+
+            const maxValue = Math.max(...manualArray);
+            container.innerHTML = '';
+
+            const step = manualHistory[currentStep];
+
+            manualArray.forEach((value, index) => {
+                const bar = document.createElement('div');
+                bar.className = 'bar';
+                bar.style.height = (value / maxValue * 100) + '%';
+
+                // 添加高亮
+                if (step && step.compareIdx && Array.isArray(step.compareIdx) && step.compareIdx.includes(index)) {
+                    if (step.action === 'swap') {
+                        bar.classList.add('swapping');
+                    } else if (step.action === 'compare') {
+                        bar.classList.add('comparing');
+                    } else {
+                        bar.classList.add('comparing');
+                    }
+                }
+
+                bar.textContent = value;
+                container.appendChild(bar);
+            });
+        }
+
+        // ========== 重置演示 ==========
+        function resetDemo() {
+            isSorting = false;
+            isPaused = false;
+            comparisons = 0;
+            swaps = 0;
+            sortedCount = 0;
+            document.getElementById('progressBar').style.width = '0%';
+            document.getElementById('progressBar').textContent = '0%';
+            document.getElementById('status').textContent = '就緒';
+            document.getElementById('comparisons').textContent = '0';
+            document.getElementById('swaps').textContent = '0';
+            document.getElementById('startBtn').disabled = false;
+            document.getElementById('pauseBtn').disabled = true;
+            document.getElementById('startBtn').textContent = '▶️ 開始';
+            renderBars();
+        }
+
+        // ========== 渲染柱子 ==========
+        function renderBars(highlightIndices = []) {
+            const container = document.getElementById('barsContainer');
+            if (array.length === 0) return;
+
+            const maxValue = Math.max(...array);
+            container.innerHTML = '';
+
+            array.forEach((value, index) => {
+                const bar = document.createElement('div');
+                bar.className = 'bar';
+                bar.style.height = (value / maxValue * 100) + '%';
+
+                if (index < sortedCount) {
+                    bar.classList.add('sorted');
+                } else if (highlightIndices.includes(index)) {
+                    bar.classList.add('comparing');
+                }
+
+                bar.textContent = value;
+                container.appendChild(bar);
+            });
+        }
+
+        // ========== 開始排序 ==========
+        async function startSort() {
+            if (array.length === 0) {
+                generateRandomArray();
+            }
+            if (isSorting) return;
+
+            isSorting = true;
+            comparisons = 0;
+            swaps = 0;
+            sortedCount = 0;
+            document.getElementById('startBtn').disabled = true;
+            document.getElementById('pauseBtn').disabled = false;
+
+            const n = array.length;
+            const delayMs = 101 - speed;
+
+            for (let i = 0; i < n - 1; i++) {
+                for (let j = 0; j < n - i - 1; j++) {
+                    // 暫停檢查
+                    while (isPaused) {
+                        await sleep(100);
+                    }
+
+                    document.getElementById('status').textContent = `正在比較 ${array[j]} vs ${array[j + 1]}`;
+                    renderBars([j, j + 1]);
+                    comparisons++;
+                    updateUI();
+                    updateProgress(n, i, j);
+                    await sleep(delayMs);
+
+                    if (array[j] > array[j + 1]) {
+                        [array[j], array[j + 1]] = [array[j + 1], array[j]];
+                        swaps++;
+                        updateUI();
+                        await sleep(delayMs * 1.2);
+                    }
+                }
+                sortedCount = n - i;
+                renderBars([]);
+            }
+
+            sortedCount = n;
+            isSorting = false;
+            document.getElementById('status').textContent = '✅ 排序完成！';
+            document.getElementById('progressBar').style.width = '100%';
+            document.getElementById('progressBar').textContent = '100%';
+            document.getElementById('pauseBtn').disabled = true;
+            renderBars([]);
+        }
+
+        // ========== 暫停/繼續 ==========
+        function togglePause() {
+            isPaused = !isPaused;
+            document.getElementById('pauseBtn').textContent = isPaused ? '▶️ 繼續' : '⏸️ 暫停';
+            document.getElementById('status').textContent = isPaused ? '⏸️ 已暫停' : '▶️ 繼續排序...';
+        }
+
+        // ========== 對比分析 ==========
+        async function analyzeAndCompare(size) {
+            let totalComps = 0;
+            let totalSwaps = 0;
+            const runs = 5;
+
+            for (let run = 0; run < runs; run++) {
+                let tmpArray = [];
+                for (let i = 0; i < size; i++) {
+                    tmpArray.push(Math.floor(Math.random() * 100) + 1);
+                }
+
+                let comps = 0;
+                let swpCount = 0;
+                const n = tmpArray.length;
+
+                for (let i = 0; i < n - 1; i++) {
+                    for (let j = 0; j < n - i - 1; j++) {
+                        comps++;
+                        if (tmpArray[j] > tmpArray[j + 1]) {
+                            [tmpArray[j], tmpArray[j + 1]] = [tmpArray[j + 1], tmpArray[j]];
+                            swpCount++;
+                        }
+                    }
+                }
+
+                totalComps += comps;
+                totalSwaps += swpCount;
+            }
+
+            const avgComps = Math.round(totalComps / runs);
+            const avgSwps = Math.round(totalSwaps / runs);
+            const theoretical = Math.round(size * (size - 1) / 2);
+            const efficiency = Math.round((avgComps / theoretical) * 100);
+
+            document.getElementById('avgComparisons').textContent = avgComps;
+            document.getElementById('avgSwaps').textContent = avgSwps;
+            document.getElementById('theoreticalComparisons').textContent = theoretical;
+            document.getElementById('efficiency').textContent = efficiency + '%';
+
+            const report = `
+                <strong>🔍 分析基於 ${runs} 次隨機排序：</strong><br/>
+                • 陣列大小：${size} 個元素<br/>
+                • 平均比較次數：${avgComps}<br/>
+                • 平均交換次數：${avgSwps}<br/>
+                • 理論比較數：${theoretical}<br/>
+                • 實際/理論比例：${efficiency}%<br/>
+                <br/>
+                <strong>✓ 結論：</strong> 氣泡排序在隨機陣列上的表現接近理論值，約需 O(n²) 次操作。
+            `;
+
+            document.getElementById('analysisReport').innerHTML = report;
+        }
+
+        // ========== 更新UI ==========
+        function updateUI() {
+            document.getElementById('comparisons').textContent = comparisons;
+            document.getElementById('swaps').textContent = swaps;
+        }
+
+        // ========== 更新進度條 ==========
+        function updateProgress(total, round, position) {
+            const totalComps = (total * (total - 1)) / 2;
+            const completedRounds = (round * (2 * total - round - 1)) / 2;
+            const currentRound = position + 1;
+            const percentage = ((completedRounds + currentRound) / totalComps) * 100;
+            document.getElementById('progressBar').style.width = percentage + '%';
+            document.getElementById('progressBar').textContent = Math.round(percentage) + '%';
+        }
+
+        // ========== 睡眠函數 ==========
+        function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        // ========== 初始化 ==========
+        generateRandomArray();
+
+        // ========== 回車支持 ==========
+        document.getElementById('customInput')?.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                loadCustomArray();
+            }
+        });
+    </script>
+</body>
+</html>
